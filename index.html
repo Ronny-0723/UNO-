@@ -5,7 +5,7 @@
 body{margin:0;padding:18px;background:#12352c;color:white;font:16px system-ui;text-align:center}main{max-width:760px;margin:auto}.panel{background:#205344;padding:16px;border-radius:14px;margin:12px 0}button,select,input{font:inherit;padding:10px;border:0;border-radius:9px;margin:4px}button{cursor:pointer}.card{width:48px;height:70px;color:white;font-weight:bold;border:3px solid white}.red{background:#d93643}.yellow{background:#e6c52b;color:#222}.green{background:#209b61}.blue{background:#2879d7}.wild{background:linear-gradient(135deg,#e33 25%,#ebc52b 25% 50%,#229b60 50% 75%,#2879d7 75%)}#hand{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}.muted{color:#d4e5de}
 </style>
 <main><h1>🃏 UNO 大作戰</h1>
-<section class="panel" id="setup"><p>輸入暱稱，選擇人數（同一裝置輪流玩）</p><input id="nickname" placeholder="你的暱稱" maxlength="12"><select id="players"><option>2</option><option selected>3</option><option>4</option></select><button onclick="start()">開始遊戲</button></section>
+<section class="panel" id="setup"><p>輸入暱稱，選擇玩家總數（你與電腦對戰）</p><input id="nickname" placeholder="你的暱稱" maxlength="12"><select id="players"><option>2</option><option selected>3</option><option>4</option></select><button onclick="start()">開始遊戲</button></section>
 <section class="panel" id="game" hidden><h2 id="turn"></h2><p id="status">遊戲開始！</p><p>桌面牌</p><div id="top" class="card red">0</div><p id="color"></p><p id="counts" class="muted"></p><div id="hand"></div><p><button onclick="draw()">抽一張牌</button><button onclick="sayUno()">喊 UNO</button></p><div id="choose" hidden><p>選擇變色</p><button onclick="wild('red')">紅</button><button onclick="wild('yellow')">黃</button><button onclick="wild('green')">綠</button><button onclick="wild('blue')">藍</button></div></section>
 </main>
 <script>
