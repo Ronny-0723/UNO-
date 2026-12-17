@@ -1,7 +1,23 @@
 <!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UNO 大作戰</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#102d25;color:#fff;font-family:system-ui,sans-serif;padding:16px}
+body{margin:0;padding:18px;background:#12352c;color:white;font:16px system-ui;text-align:center}main{max-width:760px;margin:auto}.panel{background:#205344;padding:16px;border-radius:14px;margin:12px 0}button,select,input{font:inherit;padding:10px;border:0;border-radius:9px;margin:4px}button{cursor:pointer}.card{width:48px;height:70px;color:white;font-weight:bold;border:3px solid white}.red{background:#d93643}.yellow{background:#e6c52b;color:#222}.green{background:#209b61}.blue{background:#2879d7}.wild{background:linear-gradient(135deg,#e33 25%,#ebc52b 25% 50%,#229b60 50% 75%,#2879d7 75%)}#hand{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}.muted{color:#d4e5de}
+</style>
+<main><h1>🃏 UNO 大作戰</h1>
+<section class="panel" id="setup"><p>輸入暱稱，選擇人數（同一裝置輪流玩）</p><input id="nickname" placeholder="你的暱稱" maxlength="12"><select id="players"><option>2</option><option selected>3</option><option>4</option></select><button onclick="start()">開始遊戲</button></section>
+<section class="panel" id="game" hidden><h2 id="turn"></h2><p id="status">遊戲開始！</p><p>桌面牌</p><div id="top" class="card red">0</div><p id="color"></p><p id="counts" class="muted"></p><div id="hand"></div><p><button onclick="draw()">抽一張牌</button><button onclick="sayUno()">喊 UNO</button></p><div id="choose" hidden><p>選擇變色</p><button onclick="wild('red')">紅</button><button onclick="wild('yellow')">黃</button><button onclick="wild('green')">綠</button><button onclick="wild('blue')">藍</button></div></section>
+</main>
+<script>
+var colors=['red','yellow','green','blue'],names={red:'紅色',yellow:'黃色',green:'綠色',blue:'藍色'},hands=[],deck=[],topCard=null,active=0,chosen=-1,said=false,players=[];
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function start(){var n=+document.getElementById('players').value;players=[document.getElementById('nickname').value.trim()||'玩家1'];for(var i=1;i<n;i++)players.push('玩家'+(i+1));hands=players.map(()=>[]);deck=[];colors.forEach(c=>{deck.push({c:c,v:'0'});for(var x=1;x<=9;x++){deck.push({c:c,v:String(x)},{c:c,v:String(x)})}['跳過','反轉','+2'].forEach(v=>deck.push({c:c,v:v},{c:c,v:v}))});for(var k=0;k<4;k++)deck.push({c:'wild',v:'變色'},{c:'wild',v:'+4'});shuffle(deck);for(var z=0;z<7;z++)hands.forEach(h=>h.push(deck.pop()));topCard=deck.pop();while(topCard.c==='wild')topCard=deck.pop();active=0;said=false;document.getElementById('setup').hidden=true;document.getElementById('game').hidden=false;status('輪到 '+players[active]);render()}
+function status(s){document.getElementById('status').textContent=s}
+function render(){document.getElementById('turn').textContent='目前回合：'+players[active];var t=document.getElementById('top');t.className='card '+topCard.c;t.textContent=topCard.v;document.getElementById('color').textContent='目前顏色：'+names[topCard.c];document.getElementById('counts').textContent=players.map((p,i)=>p+'：'+hands[i].length+'張').join('　');var h=document.getElementById('hand');h.innerHTML='';hands[active].forEach((c,i)=>{var b=document.createElement('button');b.className='card '+c.c;b.textContent=c.v;b.onclick=()=>play(i);h.appendChild(b)});document.getElementById('choose').hidden=chosen<0}
+function draw(){hands[active].push(deck.pop()||{c:colors[Math.floor(Math.random()*4)],v:'1'});status(players[active]+' 抽了一張牌，回合結束');next()}
+function play(i,c){var card=hands[active][i];if(!card)return;if(card.c!=='wild'&&card.c!==topCard.c&&card.v!==topCard.v){status('請出相同顏色、數字或功能的牌');return}if(card.c==='wild'&&!c){chosen=i;render();return}hands[active].splice(i,1);topCard={c:card.c==='wild'?c:card.c,v:card.v};if(hands[active].length===0){status(players[active]+' 獲勝！');render();document.getElementById('hand').innerHTML='<button onclick="location.reload()">再玩一次</button>';return}if(hands[active].length===1&&!said)status('只剩一張牌，記得喊 UNO！');else status(players[active]+' 出了 '+card.v);chosen=-1;said=false;next(card.v)}
+function wild(c){if(chosen>=0)play(chosen,c)}
+function sayUno(){said=true;status(players[active]+' 喊了 UNO！')}
+function next(v){var skip=v==='跳過'||v==='+2'||v==='+4';if(v==='+2'||v==='+4'){var target=(active+1)%players.length;for(var q=0;q<(v==='+2'?2:4);q++)hands[target].push(deck.pop()||{c:'blue',v:'2'})}active=(active+(skip?2:1))%players.length;active%=players.length;render();if(players.length>1&&active!==0){setTimeout(bot,650)}}
+function bot(){var h=hands[active],i=h.findIndex(c=>c.c==='wild'||c.c===topCard.c||c.v===topCard.v);if(i<0){draw();return}var c=h[i],color=c.c==='wild'?colors[Math.floor(Math.random()*4)]:null;play(i,color)}
+</script></html>
